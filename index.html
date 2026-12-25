@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>Add BSC-USD</title>
+<style>
+body{font-family:system-ui;background:#0b0e11;color:#eaecef;display:grid;place-items:center;height:100vh;margin:0}
+button{font-size:18px;padding:16px 32px;border:0;border-radius:12px;background:#f0b90b;color:#0b0e11;font-weight:700;cursor:pointer}
+#out{margin-top:16px;font-size:13px;opacity:.7;max-width:320px;text-align:center}
+</style>
+<button id="add">افزودن BSC-USD به کیف پول</button>
+<div id="out"></div>
+<script>
+const CHAIN={chainId:'0x38',chainName:'BNB Smart Chain',nativeCurrency:{name:'BNB',symbol:'BNB',decimals:18},rpcUrls:['https://bsc-dataseed.binance.org'],blockExplorerUrls:['https://bscscan.com']};
+const TOKEN={address:'0x55d38c01a6156a2E2e5c4548d47324ff4a80c595',symbol:'BSC-USD',decimals:18,image:location.origin+location.pathname.replace(/[^/]*$/,'')+'logo.png'};
+const out=m=>document.getElementById('out').textContent=m;
+document.getElementById('add').onclick=async()=>{
+  if(!window.ethereum)return out('کیف پول پیدا نشد.');
+  try{
+    try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAIN.chainId}]});}
+    catch(e){if(e.code===4902)await window.ethereum.request({method:'wallet_addEthereumChain',params:[CHAIN]});else throw e;}
+    const ok=await window.ethereum.request({method:'wallet_watchAsset',params:{type:'ERC20',options:TOKEN}});
+    out(ok?'اضافه شد.':'رد شد.');
+  }catch(e){out(e.message||String(e));}
+};
+</script>
+</html>
